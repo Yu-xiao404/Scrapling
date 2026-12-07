@@ -778,6 +778,15 @@ class Selector(SelectorsGeneration):
                         "Callable filter function must have at least one argument to take `Selector` objects."
                     )
 
+            elif isinstance(arg, Iterable):
+                # Any other iterable of tag names (e.g. dict.keys(), generators, iterators).
+                # It has to be materialized first since iterators can only be consumed once.
+                # Note: `str` and `dict` are iterable too, but they are handled by the branches above.
+                items = list(arg)
+                if not all(isinstance(item, str) for item in items):
+                    raise TypeError("Nested Iterables are not accepted, only iterables of tag names are accepted")
+                tags.update(items)
+
             else:
                 raise TypeError(f'Argument with type "{type(arg)}" is not accepted, please read the docs.')
 

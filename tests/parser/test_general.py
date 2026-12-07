@@ -175,6 +175,41 @@ class TestFindByClass:
         assert blank_class.find_all("div", class_="   ") == []
 
 
+class TestFindAllIterables:
+    """`find_all` should accept any iterable of tag names, not just list/tuple/set (issue #617)"""
+
+    def test_find_all_accepts_dict_keys_view(self):
+        page = Selector("<h1>Books</h1><p>In stock</p><h3>Book title</h3>")
+        fields = {"h1": "category", "h3": "book"}
+
+        assert [element.text for element in page.find_all(fields.keys())] == ["Books", "Book title"]
+
+    def test_find_all_accepts_iterator_and_generator(self):
+        page = Selector("<h1>Books</h1><p>In stock</p><h3>Book title</h3>")
+        fields = {"h1": "category", "h3": "book"}
+
+        assert [element.text for element in page.find_all(iter(fields))] == ["Books", "Book title"]
+        assert [element.text for element in page.find_all(tag for tag in fields)] == ["Books", "Book title"]
+
+    def test_find_accepts_iterable_of_tag_names(self):
+        page = Selector("<h1>Books</h1><p>In stock</p><h3>Book title</h3>")
+        fields = {"h1": "category", "h3": "book"}
+
+        assert page.find(fields.keys()).text == "Books"
+
+    def test_find_all_rejects_iterable_of_non_strings(self):
+        page = Selector("<h1>Books</h1><p>In stock</p><h3>Book title</h3>")
+
+        with pytest.raises(TypeError):
+            page.find_all(tag for tag in [1, 2])
+
+    def test_find_all_still_treats_dict_as_attributes(self):
+        """A dict argument must keep meaning 'filter by attributes', not 'tag names'"""
+        page = Selector('<a href="/x">link</a><a href="/y">other</a>')
+
+        assert [element.text for element in page.find_all({"href": "/x"})] == ["link"]
+
+
 class TestFindByEscapedAttributes:
     def test_find_all_matches_values_needing_css_escapes(self):
         """Quotes and line breaks can't appear literally inside a CSS string, so they have to be escaped"""
