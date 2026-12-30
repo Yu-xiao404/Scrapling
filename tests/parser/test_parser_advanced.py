@@ -269,6 +269,10 @@ class TestTextHandlerAdvanced:
         assert isinstance(text.upper(), TextHandler)
         assert isinstance(text.lower(), TextHandler)
         assert isinstance(text.replace("World", "Python"), TextHandler)
+        assert isinstance(text.removeprefix("  Hello"), TextHandler)
+        assert text.removeprefix("  Hello") == " World  "
+        assert isinstance(text.removesuffix("World  "), TextHandler)
+        assert text.removesuffix("World  ") == "  Hello "
 
         # Custom methods
         assert text.clean() == "Hello World"
